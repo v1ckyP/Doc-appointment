@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Book Appointment | MediBook{% endblock %}
+{% block content %}
+<section class="form-card wide-form">
+    <p class="eyebrow">APPOINTMENT REQUEST</p><h1>Book {{ doctor.name }}</h1>
+    <p class="muted">{{ doctor.specialization.name }} · Consultation fee ₹{{ doctor.consultation_fee }}</p>
+    {% if error %}<div class="form-error">{{ error }}</div>{% endif %}
+    <form method="post">{% csrf_token %}
+        <label>Appointment Date</label><input type="date" name="appointment_date" min="{{ today }}" required>
+        <label>Appointment Time</label><input type="time" name="appointment_time" required>
+        <label>Reason for Visit (optional)</label><textarea name="reason" rows="4" placeholder="Briefly describe your concern"></textarea>
+        <button class="primary-btn full-btn" type="submit">Send Appointment Request</button>
+    </form>
+    <p class="form-foot">Your appointment remains pending until the doctor confirms it.</p>
+</section>
+{% endblock %}

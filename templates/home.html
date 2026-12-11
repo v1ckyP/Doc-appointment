@@ -1,0 +1,283 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediBook | Your Health, Our Priority</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+    <!-- ================= NAVBAR ================= -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <span class="logo-icon">✚</span>
+                <span class="logo-text">
+                    <strong>MediBook</strong>
+                    <small>Your Health, Our Priority</small>
+                </span>
+            </a>
+
+            <nav class="nav-links">
+                <a href="/" class="active">Home</a>
+                <a href="#doctors">Find Doctors</a>
+                <a href="#specializations">Specializations</a>
+                <a href="#about">About Us</a>
+                <a href="#contact">Contact Us</a>
+            </nav>
+
+            <div class="nav-actions">
+                {% if user.is_authenticated %}
+                    {% if user.patient %}
+                        <a href="{% url 'accounts:patient_dashboard' %}" class="login-btn">Dashboard</a>
+                    {% elif user.doctor_profile %}
+                        <a href="{% url 'doctors:dashboard' %}" class="login-btn">Dashboard</a>
+                    {% else %}
+                        <a href="/admin/" class="login-btn">Admin</a>
+                    {% endif %}
+                    <a href="{% url 'accounts:logout' %}" class="register-btn">Logout</a>
+                {% else %}
+                    <a href="{% url 'accounts:patient_login' %}" class="login-btn">Patient Login</a>
+                    <a href="{% url 'doctors:doctor_login' %}" class="login-btn">Doctor Login</a>
+                    <a href="{% url 'accounts:patient_register' %}" class="register-btn">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+
+    <!-- ================= HERO SECTION ================= -->
+    <section class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1>
+                    Find the Right Doctor<br>
+                    for <span>Your Health</span>
+                </h1>
+
+                <p>
+                    Book appointments with experienced doctors near you.
+                </p>
+
+                <a href="#doctors" class="primary-btn">
+                    Explore Doctors <span>→</span>
+                </a>
+            </div>
+
+            <div class="hero-image">
+                <img src="{% static 'images/hero-doctor.png' %}"
+                     alt="Doctor at MediBook">
+            </div>
+        </div>
+
+        <!-- Doctor Search: IDs retained for existing JavaScript -->
+        <div class="doctor-search">
+            <div class="search-input">
+                <span>⌕</span>
+                <input
+                    type="text"
+                    id="doctorSearchInput"
+                    placeholder="Search doctors by name..."
+                >
+            </div>
+
+            <div class="specialization-select">
+                <span>▦</span>
+                <select id="specializationFilter">
+                    <option value="">All Specializations</option>
+                    {% for specialization in specializations %}
+                        <option value="{{ specialization.name }}">
+                            {{ specialization.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="button" class="search-btn" id="doctorSearchButton">
+                Search
+            </button>
+        </div>
+    </section>
+
+
+    <!-- ================= TRUST STRIP ================= -->
+    <section class="trust-strip" id="about" aria-label="MediBook benefits">
+        <div class="trust-item">
+            <span class="trust-dot"></span>
+            <strong>Verified Doctors</strong>
+        </div>
+        <div class="trust-item">
+            <span class="trust-dot"></span>
+            <strong>Easy Appointment Booking</strong>
+        </div>
+        <div class="trust-item">
+            <span class="trust-dot"></span>
+            <strong>Transparent Consultation Fees</strong>
+        </div>
+    </section>
+
+
+    <!-- ================= SPECIALIZATIONS ================= -->
+    <section class="specializations section-container" id="specializations">
+        <div class="section-heading">
+            <span></span>
+            <h2>Browse Medical <strong>Specializations</strong></h2>
+            <span></span>
+        </div>
+
+        <div class="specialization-grid">
+            {% for specialization in specializations %}
+                <a
+                    href="#doctors"
+                    class="specialization-card"
+                    data-specialization="{{ specialization.name }}"
+                >
+                    <span class="specialization-icon">
+                        {% if specialization.name == "Cardiologist" %}
+                            ♡
+                        {% elif specialization.name == "Neurologist" %}
+                            ⚕
+                        {% elif specialization.name == "Dentist" %}
+                            ✚
+                        {% elif specialization.name == "Orthopedic" %}
+                            ╋
+                        {% elif specialization.name == "Dermatologist" %}
+                            ◉
+                        {% elif specialization.name == "Pediatrician" %}
+                            ♙
+                        {% elif specialization.name == "General Physician" %}
+                            ✚
+                        {% else %}
+                            +
+                        {% endif %}
+                    </span>
+                    <h3>{{ specialization.name }}</h3>
+                </a>
+            {% empty %}
+                <p>No specializations available currently.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+
+    <!-- ================= FEATURED DOCTORS ================= -->
+    <section class="doctors-section section-container" id="doctors">
+        <div class="section-heading doctors-heading">
+            <span></span>
+            <h2>Meet Our <strong>Doctors</strong></h2>
+            <span></span>
+        </div>
+
+        <a href="#doctors" class="view-all">View All Doctors →</a>
+
+        <div class="doctor-grid" id="doctorGrid">
+            {% for doctor in doctors %}
+                <div
+                    class="doctor-card"
+                    data-name="{{ doctor.name|lower }}"
+                    data-specialization="{{ doctor.specialization.name }}"
+                >
+                    <div class="doctor-photo">
+                        {% if doctor.image %}
+                            <img
+                                src="{% static doctor.image %}"
+                                alt="{{ doctor.name }}"
+                            >
+                        {% else %}
+                            <div class="doctor-image-placeholder">
+                                {{ doctor.name }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="doctor-info">
+                        <h3>{{ doctor.name }}</h3>
+                        <p>{{ doctor.specialization.name }}</p>
+                        <p>{{ doctor.qualification }}</p>
+                        <p>{{ doctor.experience }} Years Experience</p>
+                        <p class="fee">
+                            ₹{{ doctor.consultation_fee }}
+                            <span>Consultation</span>
+                        </p>
+                        <a href="{% url 'doctors:detail' doctor.id %}" class="profile-btn">View Profile</a>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="no-doctors-message">
+                    No doctors are available currently. Please check again later.
+                </p>
+            {% endfor %}
+        </div>
+
+        <p id="noDoctorResults" style="display: none;">
+            No doctors match your search.
+        </p>
+    </section>
+
+
+    <!-- ================= BOOKING CTA ================= -->
+    <section class="booking-banner">
+        <div class="banner-content">
+            <h2>Looking for the right doctor?</h2>
+            <p>Explore our doctor directory and book an appointment that works for you.</p>
+        </div>
+
+        <a href="#doctors" class="banner-btn">
+            Find a Doctor <span>→</span>
+        </a>
+    </section>
+
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="footer" id="contact">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <div class="footer-logo">✚ MediBook</div>
+                <p>Your Health, Our Priority</p>
+            </div>
+
+            <div class="footer-column">
+                <h3>Quick Links</h3>
+                <a href="/">Home</a>
+                <a href="#doctors">Find Doctors</a>
+                <a href="#about">About Us</a>
+                <a href="#contact">Contact Us</a>
+            </div>
+
+            <div class="footer-column">
+                <h3>Our Services</h3>
+                <a href="#doctors">Appointment Booking</a>
+                <a href="#doctors">Doctor Directory</a>
+                <a href="#">Health Tips</a>
+            </div>
+
+            <div class="footer-column contact-column">
+                <h3>Contact Us</h3>
+                <p>☎ &nbsp; +91 98765 43210</p>
+                <p>✉ &nbsp; support@medibook.com</p>
+                <p>⌖ &nbsp; Indore, Madhya Pradesh</p>
+            </div>
+
+            <div class="footer-column social-column">
+                <h3>Follow Us</h3>
+                <div class="social-links">
+                    <a href="#" aria-label="Facebook">f</a>
+                    <a href="#" aria-label="Instagram">◎</a>
+                    <a href="#" aria-label="LinkedIn">in</a>
+                    <a href="#" aria-label="YouTube">▶</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 MediBook. All rights reserved.</p>
+            <p>Made with care for a healthier tomorrow</p>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

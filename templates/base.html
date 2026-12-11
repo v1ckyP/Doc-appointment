@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MediBook{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="navbar">
+    <div class="nav-container">
+        <a href="{% url 'home' %}" class="logo">
+            <span class="logo-icon">♥</span><span class="logo-text"><strong>MediBook</strong><small>Your Health, Our Priority</small></span>
+        </a>
+        <nav class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'doctors:list' %}">Find Doctors</a>
+            {% if user.is_authenticated %}
+                {% if user.patient %}<a href="{% url 'accounts:patient_dashboard' %}">My Dashboard</a>
+                {% elif user.doctor_profile %}<a href="{% url 'doctors:dashboard' %}">My Dashboard</a>
+                {% else %}<a href="/admin/">Admin</a>{% endif %}
+                <a href="{% url 'accounts:logout' %}">Logout</a>
+            {% endif %}
+        </nav>
+        <div class="nav-actions">
+            {% if not user.is_authenticated %}
+                <a class="login-btn" href="{% url 'accounts:patient_login' %}">Patient Login</a>
+                <a class="login-btn" href="{% url 'doctors:doctor_login' %}">Doctor Login</a>
+                <a class="register-btn" href="{% url 'accounts:patient_register' %}">Register</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+<main class="page-shell">
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+        </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+<footer class="footer compact-footer"><div class="footer-bottom"><p>© 2026 MediBook. All rights reserved.</p><p>Made with ♥ for a healthier tomorrow</p></div></footer>
+</body>
+</html>

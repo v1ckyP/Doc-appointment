@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Doctor Profile | MediBook{% endblock %}
+
+{% block content %}
+<section class="doctor-detail panel">
+    <div class="detail-photo">{% if doctor.image %}<img src="{% static doctor.image %}" alt="{{ doctor.name }}">{% else %}<span>♥</span>{% endif %}</div>
+    <div class="detail-copy"><p class="eyebrow">DOCTOR PROFILE</p><h1>{{ doctor.name }}</h1><h3>{{ doctor.specialization.name }}</h3><p>{{ doctor.qualification }}</p><p>{{ doctor.experience }} years of experience</p><p class="doctor-fee">Consultation fee: ₹{{ doctor.consultation_fee }}</p><p>Contact: {{ doctor.phone }}</p><a class="primary-btn" href="{% url 'appointments:book' doctor.id %}">Book Appointment</a></div>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Patient Dashboard | MediBook{% endblock %}
+{% block content %}
+<section class="dashboard-head">
+    <div><p class="eyebrow">PATIENT PORTAL</p><h1>Hello, {{ request.user.first_name|default:request.user.username }}!</h1><p class="muted">Manage your appointments and personal details.</p></div>
+    <a class="outline-btn" href="{% url 'accounts:patient_profile' %}">Edit Profile</a>
+</section>
+<div class="dashboard-stats">
+    <div><strong>{{ appointments|length }}</strong><span>Total appointments</span></div>
+    <div><strong>{{ appointments|length }}</strong><span>Appointment records</span></div>
+    <div><strong>{{ patient.phone }}</strong><span>Phone number</span></div>
+</div>
+<section class="panel">
+    <div class="panel-heading"><h2>My Appointments</h2><a class="primary-small" href="{% url 'doctors:list' %}">Book Appointment</a></div>
+    {% if appointments %}
+    <div class="table-wrap"><table><thead><tr><th>Doctor</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    {% for appointment in appointments %}
+    <tr>
+        <td>{{ appointment.doctor.name }}<small>{{ appointment.doctor.specialization.name }}</small></td>
+        <td>{{ appointment.appointment_date }}</td><td>{{ appointment.appointment_time|time:"g:i A" }}</td>
+        <td>{{ appointment.reason|default:"—" }}</td><td><span class="status status-{{ appointment.status|lower }}">{{ appointment.status }}</span></td>
+        <td>{% if appointment.status == 'Pending' or appointment.status == 'Confirmed' %}<form method="post" action="{% url 'appointments:cancel' appointment.id %}">{% csrf_token %}<button class="text-danger" type="submit">Cancel</button></form>{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% else %}<div class="empty-state"><h3>No appointments yet</h3><p>Browse available doctors and book your first appointment.</p><a class="primary-btn" href="{% url 'doctors:list' %}">Find Doctors</a></div>{% endif %}
+</section>
+{% endblock %}

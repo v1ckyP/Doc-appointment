@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{{ login_type }} Login | MediBook{% endblock %}
+{% block content %}
+<section class="form-card">
+    <p class="eyebrow">WELCOME BACK</p>
+    <h1>{{ login_type }} Login</h1>
+    <p class="muted">Sign in to continue to your MediBook account.</p>
+    {% if error %}<div class="form-error">{{ error }}</div>{% endif %}
+    <form method="post">
+        {% csrf_token %}
+        <label>Username</label><input name="username" required autocomplete="username">
+        <label>Password</label><input type="password" name="password" required autocomplete="current-password">
+        <button class="primary-btn full-btn" type="submit">Login</button>
+    </form>
+    {% if login_type == 'Patient' %}
+    <p class="form-foot">New to MediBook? <a href="{% url 'accounts:patient_register' %}">Create patient account</a></p>
+    {% else %}
+    <p class="form-foot">Doctor accounts are created and linked by the administrator.</p>
+    {% endif %}
+</section>
+{% endblock %}
